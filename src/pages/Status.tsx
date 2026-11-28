@@ -33,7 +33,7 @@ function formatTime(iso: string): string {
 }
 
 export default function Status() {
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [github, setGithub] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -43,8 +43,8 @@ export default function Status() {
     e.preventDefault();
     if (loading) return;
 
-    if (!email.trim() || !github.trim()) {
-      setError('请填写提交申请时使用的邮箱与 GitHub 用户名');
+    if (!phone.trim() || !github.trim()) {
+      setError('请填写提交申请时使用的手机号与 GitHub 用户名');
       return;
     }
 
@@ -52,7 +52,7 @@ export default function Status() {
     setError('');
     setResult(null);
     try {
-      const data = await queryStatus(email.trim().toLowerCase(), github.trim());
+      const data = await queryStatus(phone.trim(), github.trim());
       setResult(data);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : '查询失败，请稍后重试');
@@ -75,27 +75,27 @@ export default function Status() {
           查询你的申请状态
         </h1>
         <p className="mt-3 text-sm text-slate-400">
-          输入提交申请时使用的公司邮箱与 GitHub 用户名。
+          输入提交申请时使用的手机号与 GitHub 用户名。
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="card p-6 sm:p-7" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="q-email" className="field-label">
-              公司邮箱
+            <label htmlFor="q-phone" className="field-label">
+              手机号
             </label>
             <input
-              id="q-email"
-              type="email"
-              className="field-input"
-              placeholder="you@company.com"
-              value={email}
+              id="q-phone"
+              type="tel"
+              className="field-input font-mono"
+              placeholder="13800138000"
+              value={phone}
               onChange={(e) => {
-                setEmail(e.target.value);
+                setPhone(e.target.value);
                 setError('');
               }}
-              autoComplete="email"
+              autoComplete="tel"
             />
           </div>
           <div>

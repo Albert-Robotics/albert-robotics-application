@@ -9,10 +9,10 @@ export type ApplicationStatus =
 export interface Application {
   id: string;
   name: string;
+  phone: string;
   githubUsername: string;
   email: string;
   department: string;
-  reason: string;
   status: ApplicationStatus;
   teamSlug: string | null;
   note: string | null;
@@ -23,6 +23,7 @@ export interface Application {
 export interface StatusResult {
   id: string;
   name: string;
+  phone: string;
   githubUsername: string;
   department: string;
   status: ApplicationStatus;
@@ -111,10 +112,11 @@ async function request<T>(path: string, init: RequestInit = {}, auth = false): P
 
 export interface ApplicationPayload {
   name: string;
+  phone: string;
   githubUsername: string;
-  email: string;
+  /** 选填 */
+  email?: string;
   department: string;
-  reason: string;
   turnstileToken?: string;
 }
 
@@ -131,10 +133,10 @@ export function submitApplication(payload: ApplicationPayload) {
   });
 }
 
-export function queryStatus(email: string, githubUsername: string) {
+export function queryStatus(phone: string, githubUsername: string) {
   return request<StatusResult>('/api/applications/status', {
     method: 'POST',
-    body: JSON.stringify({ email, githubUsername }),
+    body: JSON.stringify({ phone, githubUsername }),
   });
 }
 

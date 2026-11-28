@@ -182,6 +182,7 @@ function Dashboard({ me, onLogout }: { me: AdminInfo; onLogout: () => void }) {
       return (
         item.name.toLowerCase().includes(q) ||
         item.githubUsername.toLowerCase().includes(q) ||
+        item.phone.includes(q) ||
         item.email.toLowerCase().includes(q)
       );
     });
@@ -323,9 +324,9 @@ function Dashboard({ me, onLogout }: { me: AdminInfo; onLogout: () => void }) {
                         @{app.githubUsername}
                       </span>
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">{app.email}</p>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500 md:hidden">
-                      {app.reason}
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {app.phone}
+                      {app.email ? ` · ${app.email}` : ''}
                     </p>
                   </div>
 
@@ -449,10 +450,12 @@ function ActionDialog({
           {app.name} · <span className="font-mono">@{app.githubUsername}</span>
         </p>
 
-        <div className="mt-4 rounded-xl border border-line bg-white/[0.02] p-3.5">
-          <p className="text-xs text-slate-500">申请原因</p>
-          <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
-            {app.reason}
+        <div className="mt-4 grid gap-2 rounded-xl border border-line bg-white/[0.02] p-3.5 text-sm">
+          <p className="text-xs text-slate-500">联系方式</p>
+          <p className="font-mono text-slate-300">{app.phone || '未填写'}</p>
+          <p className="truncate text-xs text-slate-500">{app.email || '未填写邮箱'}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            意向团队：<span className="font-mono text-slate-300">{app.department}</span>
           </p>
         </div>
 

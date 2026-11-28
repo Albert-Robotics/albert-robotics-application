@@ -5,23 +5,24 @@ import Turnstile from '../components/Turnstile';
 
 interface FormState {
   name: string;
+  phone: string;
   githubUsername: string;
   email: string;
   department: string;
-  reason: string;
 }
 
 type Errors = Partial<Record<keyof FormState, string>>;
 
 const GITHUB_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^1[3-9]\d{9}$/;
 
 const initialForm: FormState = {
   name: '',
+  phone: '',
   githubUsername: '',
   email: '',
   department: '',
-  reason: '',
 };
 
 export default function Apply() {
@@ -47,18 +48,17 @@ export default function Apply() {
     if (form.name.trim().length < 2) next.name = '请输入真实姓名（至少 2 个字符）';
     if (form.name.trim().length > 40) next.name = '姓名不能超过 40 个字符';
 
+    if (!form.phone.trim()) next.phone = '请输入手机号';
+    else if (!PHONE_RE.test(form.phone.replace(/[\s-]/g, '').replace(/^\+?86/, '')))
+      next.phone = '请输入有效的 11 位手机号';
+
     if (!form.githubUsername.trim()) next.githubUsername = '请输入 GitHub 用户名';
     else if (!GITHUB_RE.test(form.githubUsername.trim()))
       next.githubUsername = 'GitHub 用户名格式不正确（不含 @，1-39 位字母、数字或连字符）';
 
-    if (!form.email.trim()) next.email = '请输入公司邮箱';
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = '邮箱格式不正确';
+    if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) next.email = '邮箱格式不正确';
 
     if (!form.department) next.department = '请选择申请加入的团队';
-
-    const reason = form.reason.trim();
-    if (reason.length < 20) next.reason = '请至少填写 20 个字符，说明你的背景与加入意愿';
-    if (reason.length > 1000) next.reason = '申请原因不能超过 1000 个字符';
 
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -74,10 +74,10 @@ export default function Apply() {
     try {
       const result = await submitApplication({
         name: form.name.trim(),
+        phone: form.phone.trim(),
         githubUsername: form.githubUsername.trim(),
-        email: form.email.trim().toLowerCase(),
+        email: form.email.trim().toLowerCase() || undefined,
         department: form.department,
-        reason: form.reason.trim(),
         turnstileToken: turnstileToken || undefined,
       });
       navigate('/success', {
@@ -85,7 +85,7 @@ export default function Apply() {
           id: result.id,
           name: form.name.trim(),
           githubUsername: form.githubUsername.trim(),
-          email: form.email.trim().toLowerCase(),
+          phone: form.phone.trim(),
         },
       });
     } catch (err) {
@@ -119,7 +119,7 @@ export default function Apply() {
         <ul className="mt-9 space-y-4">
           {[
             { title: '统一入口', desc: '一次填写，自动进入审批队列，全程可追踪。' },
-            { title: '透明进度', desc: '随时通过邮箱 + GitHub 用户名查询当前状态。' },
+            { title: '透明进度', desc: '随时通过手机号 + GitHub 用户名查询当前状态。' },
             { title: '自动邀请', desc: '审核通过后自动发送 GitHub 组织邀请，无需人工转达。' },
           ].map((item) => (
             <li key={item.title} className="flex gap-3.5">
@@ -155,7 +155,7 @@ export default function Apply() {
         <div className="mb-6 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">加入申请表</h2>
-            <p className="mt-1 text-sm text-slate-500">所有字段均为必填项</p>
+            <p className="mt-1 text-sm text-slate-500">姓名、手机号、GitHub 用户名与团队为必填</p>
           </div>
           <span className="font-mono text-[11px] text-slate-600">FORM / 01</span>
         </div>
@@ -175,6 +175,23 @@ export default function Apply() {
               maxLength={40}
             />
             {errors.name && <p className="field-error">{errors.name}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="phone" className="field-label">
+              手机号 <span className="text-rose-400">*</span>
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              className="field-input font-mono"
+              placeholder="13800138000"
+              value={form.phone}
+              onChange={update('phone')}
+              autoComplete="tel"
+              maxLength={20}
+            />
+            {errors.phone && <p className="field-error">{errors.phone}</p>}
           </div>
 
           <div>
@@ -201,7 +218,7 @@ export default function Apply() {
 
           <div>
             <label htmlFor="email" className="field-label">
-              公司邮箱 <span className="text-rose-400">*</span>
+              公司邮箱 <span className="text-slate-600">（选填）</span>
             </label>
             <input
               id="email"
@@ -244,30 +261,6 @@ export default function Apply() {
               </svg>
             </div>
             {errors.department && <p className="field-error">{errors.department}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="reason" className="field-label">
-              申请原因 <span className="text-rose-400">*</span>
-            </label>
-            <textarea
-              id="reason"
-              className="field-input min-h-[110px] resize-y"
-              placeholder="简要介绍你的技术背景、过往项目，以及希望加入的原因。"
-              value={form.reason}
-              onChange={update('reason')}
-              maxLength={1000}
-            />
-            <div className="mt-1.5 flex items-center justify-between">
-              {errors.reason ? (
-                <p className="text-xs text-rose-400">{errors.reason}</p>
-              ) : (
-                <span className="text-xs text-slate-600">建议 50-300 字</span>
-              )}
-              <span className="font-mono text-[11px] text-slate-600">
-                {form.reason.length}/1000
-              </span>
-            </div>
           </div>
 
           <Turnstile onToken={handleToken} />
