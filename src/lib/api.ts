@@ -47,7 +47,16 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/+$/, '') || '';
+// 运行时配置：public/config.js 可在不改动构建产物的前提下覆盖后端地址
+const runtimeApiBase = (
+  window as unknown as { __ALB_CONFIG__?: { apiBase?: string } }
+).__ALB_CONFIG__?.apiBase;
+
+const API_BASE = (
+  (import.meta.env.VITE_API_BASE as string | undefined) ||
+  runtimeApiBase ||
+  ''
+).replace(/\/+$/, '');
 
 export function apiBase(): string {
   return API_BASE;
@@ -169,6 +178,14 @@ export function rejectApplication(id: string, note?: string) {
 export function inviteApplication(id: string) {
   return request<{ ok: boolean; status: ApplicationStatus; message?: string }>(
     `/api/admin/applications/${id}/invite`,
+    { method: 'POST' },
+    true
+  );
+}
+
+export function syncApplication(id: string) {
+  return request<{ ok: boolean; status: ApplicationStatus }>(
+    `/api/admin/applications/${id}/sync`,
     { method: 'POST' },
     true
   );

@@ -58,6 +58,16 @@ git push -f https://github.com/Albert-Robotics/albert-robotics-application.git g
 
 > 组织为免费计划，Pages 仅支持公开仓库，因此本仓库为 public。
 > 前端不包含任何密钥，所有敏感配置都存放在私有后端。
+
+### 运行时配置后端地址
+
+`public/config.js` 会随构建产物发布，可在部署后直接修改（无需重新构建）：
+
+```js
+window.__ALB_CONFIG__ = { apiBase: 'https://<worker>.workers.dev' };
+```
+
+构建时通过 `VITE_API_BASE` 注入的优先级更高。
 > 由于 SPA 使用 history 路由，`dist/404.html` 需与 `index.html` 内容一致（构建后复制）。
 
 ## 与后端约定

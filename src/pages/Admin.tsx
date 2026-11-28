@@ -11,6 +11,7 @@ import {
   inviteApplication,
   listApplications,
   rejectApplication,
+  syncApplication,
   type AdminInfo,
   type Application,
   type ApplicationStatus,
@@ -204,6 +205,19 @@ function Dashboard({ me, onLogout }: { me: AdminInfo; onLogout: () => void }) {
     }
   };
 
+  const handleSync = async (app: Application) => {
+    setBusyId(app.id);
+    setError('');
+    try {
+      const res = await syncApplication(app.id);
+      patchItem({ ...app, status: res.status });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : '同步失败');
+    } finally {
+      setBusyId('');
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -354,8 +368,17 @@ function Dashboard({ me, onLogout }: { me: AdminInfo; onLogout: () => void }) {
                         {isBusy ? '发送中…' : app.status === 'FAILED' ? '重试邀请' : '发送邀请'}
                       </button>
                     )}
-                    {(app.status === 'INVITATION_SENT' || app.status === 'ACCEPTED') && (
-                      <span className="px-1 text-xs text-slate-600">已处理</span>
+                    {app.status === 'INVITATION_SENT' && (
+                      <button
+                        onClick={() => void handleSync(app)}
+                        disabled={isBusy}
+                        className="rounded-lg border border-line px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-white/25 hover:text-white disabled:opacity-50"
+                      >
+                        {isBusy ? '同步中…' : '同步状态'}
+                      </button>
+                    )}
+                    {app.status === 'ACCEPTED' && (
+                      <span className="px-1 text-xs text-slate-600">已加入</span>
                     )}
                     {app.status === 'REJECTED' && (
                       <span className="px-1 text-xs text-slate-600">—</span>
