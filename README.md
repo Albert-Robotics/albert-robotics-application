@@ -38,19 +38,27 @@ npm run preview
 
 ## 部署（GitHub Pages）
 
-推送到 `main` 后由 `.github/workflows/deploy.yml` 自动构建并发布。
+本仓库通过 `gh-pages` 分支发布（组织免费计划 + 当前凭证无 `workflow` 权限，故不使用 Actions）。
 
-需要在仓库 **Settings → Secrets and variables → Actions → Variables** 中配置：
+```powershell
+# 1. 构建（注入后端地址）
+$env:VITE_API_BASE="https://<worker>.workers.dev"
+npm run build
 
-| 变量 | 说明 |
-| --- | --- |
-| `VITE_API_BASE` | 后端 Worker 地址，例如 `https://api.example.workers.dev` |
-| `VITE_TURNSTILE_SITE_KEY` | 可选，Turnstile 站点 Key |
+# 2. 把 dist 发布到 gh-pages 分支
+cd dist
+git init -b gh-pages
+git add -A
+git commit -m "deploy: pages"
+git push -f https://github.com/Albert-Robotics/albert-robotics-application.git gh-pages
+```
 
-并在 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
+首次部署后，在 **Settings → Pages** 确认 Source 为 `gh-pages` 分支根目录，
+访问地址：<https://albert-robotics.github.io/albert-robotics-application/>
 
 > 组织为免费计划，Pages 仅支持公开仓库，因此本仓库为 public。
 > 前端不包含任何密钥，所有敏感配置都存放在私有后端。
+> 由于 SPA 使用 history 路由，`dist/404.html` 需与 `index.html` 内容一致（构建后复制）。
 
 ## 与后端约定
 
